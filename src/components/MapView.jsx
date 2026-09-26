@@ -1,7 +1,7 @@
 import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
 
 const containerStyle = { width: "100%", height: "100%" };
-const center = { lat: 44.4268, lng: 26.1025 }; // centrul Bucureștiului
+const center = { lat: 44.4268, lng: 26.1025 }; 
 
 function MapView({ places }) {
   return (
@@ -12,7 +12,7 @@ function MapView({ places }) {
             key={place.id}
             position={{ lat: place.lat, lng: place.lng }}
             onClick={() => {
-              // când dai click pe marker, deschide Google Maps cu indicații
+             
               const url = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
               window.open(url, "_blank");
             }}

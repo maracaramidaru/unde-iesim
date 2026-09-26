@@ -1,102 +1,96 @@
-// src/components/FilterPanel.jsx
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const zoneOptions = [
-  { value: "centru",     label: "Centru Vechi",    emoji: "🏛️" },
-  { value: "victoriei",  label: "Piața Victoriei", emoji: "🌿" },
-  { value: "unirii",     label: "Piața Unirii",    emoji: "🌊" },
-  { value: "floreasca",  label: "Floreasca",       emoji: "🌸" },
-  { value: "primaverii", label: "Primăverii",      emoji: "🌳" },
-  { value: "cotroceni",  label: "Cotroceni",       emoji: "🎓" },
-  { value: "dorobanti",  label: "Dorobanți",       emoji: "✨" },
+  { value: "centru",     label: "Centru Vechi" },
+  { value: "victoriei",  label: "Piața Victoriei" },
+  { value: "unirii",     label: "Piața Unirii" },
+  { value: "floreasca",  label: "Floreasca" },
+  { value: "primaverii", label: "Primăverii" },
+  { value: "cotroceni",  label: "Cotroceni" },
+  { value: "dorobanti",  label: "Dorobanți" },
 ];
 
 const categoryOptions = [
-  { value: "cafea",      label: "Cafenea",    emoji: "☕",  color: "#C8813A" },
-  { value: "restaurant", label: "Restaurant", emoji: "🍽️", color: "#2D7D4E" },
-  { value: "bar",        label: "Bar",        emoji: "🍸",  color: "#4A6FA5" },
-  { value: "club",       label: "Club",       emoji: "🎵",  color: "#7B3FA0" },
+  { value: "cafea",      label: "Cafenea",    color: "#C8813A" },
+  { value: "restaurant", label: "Restaurant", color: "#2D7D4E" },
+  { value: "bar",        label: "Bar",        color: "#4A6FA5" },
+  { value: "club",       label: "Club",       color: "#7B3FA0" },
 ];
 
-// ── Vibe options ──────────────────────────────────────────
-// Combinate: dacă sunt selectate mai multe categorii, afișăm
-// reuniunea opțiunilor relevante (fără duplicate).
 const vibeByCategory = {
   cafea: [
-    { value: "specialty", label: "Specialty Coffee", emoji: "⚗️" },
-    { value: "instagram",  label: "Instagramabil",   emoji: "📸" },
-    { value: "chill",      label: "Cozy & Chill",    emoji: "🛋️" },
-    { value: "trendy",     label: "Trendy",          emoji: "🔥" },
-    { value: "remote",     label: "Remote Work",     emoji: "💻" },
+    { value: "specialty", label: "Specialty Coffee" },
+    { value: "instagram",  label: "Instagramabil" },
+    { value: "chill",      label: "Cozy & Chill" },
+    { value: "trendy",     label: "Trendy" },
+    { value: "remote",     label: "Remote Work" },
   ],
   restaurant: [
-    { value: "date",      label: "Date Night",   emoji: "🕯️" },
-    { value: "casual",    label: "Casual",       emoji: "😊" },
-    { value: "trendy",    label: "Trendy",       emoji: "🔥" },
-    { value: "chill",     label: "Relaxat",      emoji: "🛋️" },
-    { value: "instagram", label: "Instagramabil",emoji: "📸" },
+    { value: "date",      label: "Date Night" },
+    { value: "casual",    label: "Casual" },
+    { value: "trendy",    label: "Trendy" },
+    { value: "chill",     label: "Relaxat" },
+    { value: "instagram", label: "Instagramabil" },
   ],
   bar: [
-    { value: "chill",     label: "Cozy & Chill",  emoji: "🛋️" },
-    { value: "date",      label: "Date Night",    emoji: "🕯️" },
-    { value: "trendy",    label: "Trendy",        emoji: "🔥" },
-    { value: "instagram", label: "Rooftop / Sky", emoji: "🌆" },
+    { value: "chill",     label: "Cozy & Chill" },
+    { value: "date",      label: "Date Night" },
+    { value: "trendy",    label: "Trendy" },
+    { value: "instagram", label: "Rooftop / Sky" },
   ],
   club: [
-    { value: "party",     label: "Party",         emoji: "🎉" },
-    { value: "trendy",    label: "Underground",   emoji: "🖤" },
-    { value: "instagram", label: "See & Be Seen", emoji: "💎" },
+    { value: "party",     label: "Party" },
+    { value: "trendy",    label: "Underground" },
+    { value: "instagram", label: "See & Be Seen" },
   ],
   "": [
-    { value: "specialty", label: "Specialty Coffee", emoji: "⚗️" },
-    { value: "instagram",  label: "Instagramabil",   emoji: "📸" },
-    { value: "date",       label: "Date Night",      emoji: "🕯️" },
-    { value: "chill",      label: "Cozy & Chill",    emoji: "🛋️" },
-    { value: "trendy",     label: "Trendy",          emoji: "🔥" },
-    { value: "party",      label: "Party",           emoji: "🎉" },
-    { value: "casual",     label: "Casual",          emoji: "😊" },
-    { value: "remote",     label: "Remote Work",     emoji: "💻" },
+    { value: "specialty", label: "Specialty Coffee" },
+    { value: "instagram",  label: "Instagramabil" },
+    { value: "date",       label: "Date Night" },
+    { value: "chill",      label: "Cozy & Chill" },
+    { value: "trendy",     label: "Trendy" },
+    { value: "party",      label: "Party" },
+    { value: "casual",     label: "Casual" },
+    { value: "remote",     label: "Remote Work" },
   ],
 };
 
-// ── Music options ─────────────────────────────────────────
 const musicByCategory = {
   restaurant: [
-    { value: "ambient",    label: "Ambient",  emoji: "🌙" },
-    { value: "jazz",       label: "Jazz",     emoji: "🎷" },
-    { value: "lounge",     label: "Lounge",   emoji: "🥂" },
-    { value: "rock",       label: "Rock",     emoji: "🎸" },
-    { value: "pop",        label: "Pop",      emoji: "🎤" },
+    { value: "ambient",    label: "Ambient" },
+    { value: "jazz",       label: "Jazz" },
+    { value: "lounge",     label: "Lounge" },
+    { value: "rock",       label: "Rock" },
+    { value: "pop",        label: "Pop" },
   ],
   bar: [
-    { value: "lounge",     label: "Lounge",     emoji: "🥂" },
-    { value: "jazz",       label: "Jazz",       emoji: "🎷" },
-    { value: "ambient",    label: "Ambient",    emoji: "🌙" },
-    { value: "electronic", label: "Electronic", emoji: "🎛️" },
-    { value: "pop",        label: "Pop",        emoji: "🎤" },
+    { value: "lounge",     label: "Lounge" },
+    { value: "jazz",       label: "Jazz" },
+    { value: "ambient",    label: "Ambient" },
+    { value: "electronic", label: "Electronic" },
+    { value: "pop",        label: "Pop" },
   ],
   club: [
-    { value: "techno",     label: "Techno",     emoji: "⚡" },
-    { value: "house",      label: "House",      emoji: "🔊" },
-    { value: "electronic", label: "Electronic", emoji: "🎛️" },
-    { value: "pop",        label: "Pop",        emoji: "🎤" },
-    { value: "hip hop",    label: "Hip Hop",    emoji: "🎤" },
+    { value: "techno",     label: "Techno" },
+    { value: "house",      label: "House" },
+    { value: "electronic", label: "Electronic" },
+    { value: "pop",        label: "Pop" },
+    { value: "hip hop",    label: "Hip Hop" },
   ],
   "": [
-    { value: "ambient",    label: "Ambient",    emoji: "🌙" },
-    { value: "lounge",     label: "Lounge",     emoji: "🥂" },
-    { value: "jazz",       label: "Jazz",       emoji: "🎷" },
-    { value: "pop",        label: "Pop",        emoji: "🎤" },
-    { value: "rock",       label: "Rock",       emoji: "🎸" },
-    { value: "electronic", label: "Electronic", emoji: "🎛️" },
-    { value: "techno",     label: "Techno",     emoji: "⚡" },
-    { value: "house",      label: "House",      emoji: "🔊" },
-    { value: "soft",       label: "Instrumental",emoji: "🎹" },
+    { value: "ambient",    label: "Ambient" },
+    { value: "lounge",     label: "Lounge" },
+    { value: "jazz",       label: "Jazz" },
+    { value: "pop",        label: "Pop" },
+    { value: "rock",       label: "Rock" },
+    { value: "electronic", label: "Electronic" },
+    { value: "techno",     label: "Techno" },
+    { value: "house",      label: "House" },
+    { value: "soft",       label: "Instrumental" },
   ],
 };
 
-// ── Price options ─────────────────────────────────────────
 const priceOptions = {
   "":         [{ value: "low", label: "Ieftin",       sub: "€"   },
                { value: "medium", label: "Mediu",      sub: "€€"  },
@@ -115,21 +109,65 @@ const priceOptions = {
                { value: "high",   label: "VIP / Bottle",sub: "€€€"}],
 };
 
-// ── Closing options ───────────────────────────────────────
 const closingOptions = {
-  "":         [{ value: "22", label: "22:00" }, { value: "23", label: "23:00" },
-               { value: "0",  label: "Miezul nopții" }, { value: "3", label: "03:00" },
-               { value: "5",  label: "05:00" }],
-  cafea:      [{ value: "20", label: "20:00" }, { value: "21", label: "21:00" },
-               { value: "22", label: "22:00" }, { value: "23", label: "23:00" }],
-  restaurant: [{ value: "22", label: "22:00" }, { value: "23", label: "23:00" },
-               { value: "0",  label: "Miezul nopții" }],
-  bar:        [{ value: "23", label: "23:00" }, { value: "1",  label: "01:00" },
-               { value: "2",  label: "02:00" }, { value: "5",  label: "Non-stop" }],
-  club:       [{ value: "3",  label: "03:00" }, { value: "5",  label: "05:00" }],
+  "": [
+    { value: "18", label: "18:00" },
+    { value: "19", label: "19:00" },
+    { value: "20", label: "20:00" },
+    { value: "21", label: "21:00" },
+    { value: "22", label: "22:00" },
+    { value: "23", label: "23:00" },
+    { value: "0",  label: "Miezul nopții" },
+    { value: "1",  label: "01:00" },
+    { value: "2",  label: "02:00" },
+    { value: "3",  label: "03:00" },
+    { value: "4",  label: "04:00" },
+    { value: "5",  label: "05:00" },
+    { value: "24", label: "Non-stop" }
+  ],
+
+  cafea: [
+    { value: "17", label: "17:00" },
+    { value: "18", label: "18:00" },
+    { value: "19", label: "19:00" },
+    { value: "20", label: "20:00" },
+    { value: "21", label: "21:00" },
+    { value: "22", label: "22:00" },
+    { value: "23", label: "23:00" }
+  ],
+
+  restaurant: [
+    { value: "20", label: "20:00" },
+    { value: "21", label: "21:00" },
+    { value: "22", label: "22:00" },
+    { value: "23", label: "23:00" },
+    { value: "0",  label: "Miezul nopții" },
+    { value: "1",  label: "01:00" }
+  ],
+
+  bar: [
+    { value: "22", label: "22:00" },
+    { value: "23", label: "23:00" },
+    { value: "0",  label: "Miezul nopții" },
+    { value: "1",  label: "01:00" },
+    { value: "2",  label: "02:00" },
+    { value: "3",  label: "03:00" },
+    { value: "4",  label: "04:00" },
+    { value: "5",  label: "05:00" },
+    { value: "24", label: "Non-stop" }
+  ],
+
+  club: [
+    { value: "1",  label: "01:00" },
+    { value: "2",  label: "02:00" },
+    { value: "3",  label: "03:00" },
+    { value: "4",  label: "04:00" },
+    { value: "5",  label: "05:00" },
+    { value: "6",  label: "06:00" },
+    { value: "24", label: "Non-stop" }
+  ],
 };
 
-// ── Helpers: merge options for multi-category selection ───
 function mergeOptions(optMap, selectedCats) {
   if (selectedCats.length === 0) return optMap[""];
   const seen = new Set();
@@ -146,20 +184,17 @@ function mergeOptions(optMap, selectedCats) {
 }
 
 function getSingleCatOptions(optMap, selectedCats) {
-  // For price/closing: use single-cat options only when 1 cat selected
   const cat = selectedCats.length === 1 ? selectedCats[0] : "";
   return optMap[cat] || optMap[""];
 }
 
-// ── Components ────────────────────────────────────────────
-function EmojiPill({ opt, checked, onClick }) {
+function Pill({ opt, checked, onClick }) {
   return (
     <button
       type="button"
       className={`fpill${checked ? " fpill-on" : ""}`}
       onClick={onClick}
     >
-      {opt.emoji && <span className="fpill-emoji">{opt.emoji}</span>}
       <span className="fpill-label">{opt.label}</span>
       {checked && <span className="fpill-check">✓</span>}
     </button>
@@ -207,11 +242,10 @@ function TimeGroup({ options, selected, onChange }) {
   );
 }
 
-function FilterSection({ icon, label, hint, children }) {
+function FilterSection({ label, hint, children }) {
   return (
     <div className="fp-section">
       <div className="fp-section-header">
-        <span className="fp-section-icon">{icon}</span>
         <span className="fp-section-label">{label}</span>
         {hint && <span className="fp-section-hint">{hint}</span>}
       </div>
@@ -220,7 +254,6 @@ function FilterSection({ icon, label, hint, children }) {
   );
 }
 
-// ── Main ──────────────────────────────────────────────────
 function FilterPanel() {
   const navigate = useNavigate();
   const [filters, setFilters] = useState({
@@ -232,7 +265,6 @@ function FilterPanel() {
       const arr = prev[name];
       const next = arr.includes(value) ? arr.filter(v => v !== value) : [...arr, value];
       if (name === "category") {
-        // Reset vibe/music/price/closing când se schimbă categoria
         return { ...prev, category: next, vibe: [], music: [], price: "", closingHour: "" };
       }
       return { ...prev, [name]: next };
@@ -253,18 +285,14 @@ function FilterPanel() {
 
   const selectedCats = filters.category;
 
-  // Muzica se ascunde dacă TOATE categoriile selectate sunt "cafea"
-  // (sau dacă e selectată doar cafenea împreună cu altele nu are sens să arăți muzică de club)
   const allAreCafea = selectedCats.length > 0 && selectedCats.every(c => c === "cafea");
-  const hasNonCafea = selectedCats.some(c => c !== "cafea");
-  const hideMusic = allAreCafea; // ascunde muzica doar dacă e DOAR cafea
+  const hideMusic = allAreCafea;
 
   const currentVibes   = mergeOptions(vibeByCategory, selectedCats);
   const currentMusic   = mergeOptions(musicByCategory, selectedCats);
   const currentPrice   = getSingleCatOptions(priceOptions, selectedCats);
   const currentClosing = getSingleCatOptions(closingOptions, selectedCats);
 
-  // Label-uri contextuale
   const vibeLabel = selectedCats.length === 1
     ? (selectedCats[0] === "cafea" ? "Atmosferă" : selectedCats[0] === "club" ? "Tip club" : "Vibe")
     : "Vibe";
@@ -297,10 +325,10 @@ function FilterPanel() {
 
       <div className="fp-body">
 
-        <FilterSection icon="📍" label="Zonă">
+        <FilterSection label="Zonă">
           <div className="fpill-group">
             {zoneOptions.map(opt => (
-              <EmojiPill
+              <Pill
                 key={opt.value}
                 opt={opt}
                 checked={filters.zone === opt.value}
@@ -310,7 +338,7 @@ function FilterPanel() {
           </div>
         </FilterSection>
 
-        <FilterSection icon="🏠" label="Tip loc" hint="— alege mai multe">
+        <FilterSection label="Tip loc" hint="— alege mai multe">
           <div className="cat-group">
             {categoryOptions.map(opt => {
               const checked = filters.category.includes(opt.value);
@@ -322,7 +350,6 @@ function FilterPanel() {
                   style={{ "--cat-color": opt.color }}
                   onClick={() => toggleMulti("category", opt.value)}
                 >
-                  <span className="cat-pill-emoji">{opt.emoji}</span>
                   <span className="cat-pill-label">{opt.label}</span>
                   {checked && <span className="cat-pill-check">✓</span>}
                 </button>
@@ -331,10 +358,10 @@ function FilterPanel() {
           </div>
         </FilterSection>
 
-        <FilterSection icon="✨" label={vibeLabel} hint="— alege mai multe">
+        <FilterSection label={vibeLabel} hint="— alege mai multe">
           <div className="fpill-group">
             {currentVibes.map(opt => (
-              <EmojiPill
+              <Pill
                 key={opt.value}
                 opt={opt}
                 checked={filters.vibe.includes(opt.value)}
@@ -344,15 +371,15 @@ function FilterPanel() {
           </div>
         </FilterSection>
 
-        <FilterSection icon="💰" label="Buget">
+        <FilterSection label="Buget">
           <PriceGroup options={currentPrice} selected={filters.price} onChange={setSingle} />
         </FilterSection>
 
         {!hideMusic && (
-          <FilterSection icon="🎵" label={musicLabel} hint="— alege mai multe">
+          <FilterSection label={musicLabel} hint="— alege mai multe">
             <div className="fpill-group">
               {currentMusic.map(opt => (
-                <EmojiPill
+                <Pill
                   key={opt.value}
                   opt={opt}
                   checked={filters.music.includes(opt.value)}
@@ -363,7 +390,7 @@ function FilterPanel() {
           </FilterSection>
         )}
 
-        <FilterSection icon="🕐" label={closingLabel}>
+        <FilterSection label={closingLabel}>
           <TimeGroup options={currentClosing} selected={filters.closingHour} onChange={setSingle} />
         </FilterSection>
 

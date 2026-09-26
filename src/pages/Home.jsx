@@ -1,17 +1,15 @@
-// src/pages/Home.jsx
 import FilterPanel from "../components/FilterPanel";
 import PlaceCard from "../components/PlaceCard";
 import { useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import places from "../data/places";
+import AccountNavLink from "../components/Accountnavlink";
 
-// ── Top locuri — rating >= 4.8, minim 2 recenzii (filtrăm primele 6)
 const topPlaces = [...places]
   .filter(p => p.rating >= 4.8)
   .sort((a, b) => b.rating - a.rating)
   .slice(0, 6);
 
-// ── Recent deschise — openYear >= 2023, sortate desc
 const recentPlaces = [...places]
   .filter(p => p.openYear && p.openYear >= 2023)
   .sort((a, b) => b.openYear - a.openYear)
@@ -35,22 +33,20 @@ function Home() {
 
   return (
     <div>
-      {/* Ticker */}
       <div className="ticker-wrap">
         <div className="ticker-inner">
           {Array(6).fill("✦ BUCUREȘTI TONIGHT ✦ TE-AI SĂTURAT SĂ CAUȚI PE TIKTOK? ✦ GĂSEȘTE LOCUL PERFECT ✦ VIBES, MUZICĂ, CAFEA").join("   ")}
         </div>
       </div>
 
-      {/* Nav */}
       <nav className="nav">
         <div className="nav-logo">#UNDE<span>IEȘIM</span></div>
         <div className="nav-links">
           <Link to="/contact" className="nav-link">Contact</Link>
+          <AccountNavLink />
         </div>
       </nav>
 
-      {/* Hero */}
       <div className="hero">
         <div className="hero-left">
           <div className="hero-circle-top" />
@@ -86,7 +82,6 @@ function Home() {
         </div>
       </div>
 
-      {/* Filter section */}
       <div className="filter-section" id="filtre">
         <div className="filter-section-inner">
           <div>
@@ -102,7 +97,6 @@ function Home() {
         </div>
       </div>
 
-      {/* ── TOP LOCURI ── */}
       {topPlaces.length > 0 && (
         <div className="home-section">
           <div className="home-section-inner">
@@ -132,7 +126,7 @@ function Home() {
         </div>
       )}
 
-      {/* ── RECENT DESCHISE ── */}
+      {}
       {recentPlaces.length > 0 && (
         <div className="home-section home-section-alt">
           <div className="home-section-inner">
@@ -156,7 +150,7 @@ function Home() {
             <div className="home-cards-grid">
               {recentPlaces.map(place => (
                 <div key={place.id} className="home-card-wrap">
-                  {/* Badge "NOU" */}
+                
                   <div className="home-new-badge">
                     {place.openYear === 2025 ? "🔥 2025" : place.openYear === 2024 ? "✨ 2024" : "⭐ 2023"}
                   </div>
@@ -168,7 +162,6 @@ function Home() {
         </div>
       )}
 
-      {/* Steps */}
       <div className="steps-section">
         <div className="steps-eyebrow">✦ CUM FUNCȚIONEAZĂ</div>
         <div className="steps-grid">

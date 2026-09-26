@@ -1,6 +1,8 @@
 // src/pages/Contact.jsx
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import emailjs from "@emailjs/browser";
+import AccountNavLink from "../components/Accountnavlink";
 
 const reasons = [
   { icon: "📍", title: "Adaugă un loc nou", desc: "Știi un local mișto care nu e în listă? Trimite-ne adresa și detaliile." },
@@ -13,6 +15,8 @@ function Contact() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -21,26 +25,60 @@ function Contact() {
   function handleSubmit(e) {
     e.preventDefault();
     if (!form.name || !form.email || !form.message) return;
-    setSent(true);
+
+    setSending(true);
+    setError("");
+
+    const serviceId = process.env.REACT_APP_EMAILJS_SERVICE_ID;
+    const templateId = process.env.REACT_APP_EMAILJS_TEMPLATE_ID;
+    const publicKey = process.env.REACT_APP_EMAILJS_PUBLIC_KEY;
+
+    if (!serviceId || !templateId || !publicKey) {
+      setSending(false);
+      setError(
+        "Trimiterea de email nu este configurată. Adaugă cheile EmailJS în fișierul .env (vezi .env.example)."
+      );
+      return;
+    }
+
+    emailjs
+      .send(
+        serviceId,
+        templateId,
+        {
+          from_name: form.name,
+          from_email: form.email,
+          subject: form.subject || "Fără subiect",
+          message: form.message,
+        },
+        { publicKey }
+      )
+      .then(() => {
+        setSending(false);
+        setSent(true);
+      })
+      .catch((err) => {
+        console.error("Eroare la trimiterea emailului:", err);
+        setSending(false);
+        setError("A apărut o eroare la trimitere. Te rugăm să încerci din nou.");
+      });
   }
 
   return (
     <div className="contact-page">
 
-      {/* Ticker */}
       <div className="ticker-wrap">
         <div className="ticker-inner">
           {Array(6).fill("✦ CONTACT ✦ SUGESTII ✦ ADAUGĂ UN LOC NOU ✦ PARTENERIATE ✦ BUCUREȘTI TONIGHT").join("   ")}
         </div>
       </div>
 
-      {/* Nav — folosim navigate() din React Router, nu href */}
       <nav className="nav">
         <div className="nav-logo" onClick={() => navigate("/")}>
           UNDE<span>IEȘIM</span>
         </div>
         <div className="nav-links">
-          {/* ✅ Fix: useNavigate în loc de href="/" care reîncarcă pagina */}
+          
           <button
             className="nav-link"
             onClick={() => navigate("/")}
@@ -49,10 +87,10 @@ function Contact() {
             Locuri
           </button>
           <span className="nav-link nav-link-active">Contact</span>
+          <AccountNavLink />
         </div>
       </nav>
 
-      {/* Hero band */}
       <div className="contact-hero">
         <div className="contact-hero-inner">
           <div className="filter-section-eyebrow contact-hero-eyebrow">✦ SCRIE-NE</div>
@@ -66,10 +104,8 @@ function Contact() {
         </div>
       </div>
 
-      {/* Content */}
       <div className="contact-content">
 
-        {/* Left — reasons */}
         <div className="contact-left">
           <div className="filter-section-eyebrow">✦ DE CE SĂ NE CONTACTEZI</div>
           <div className="contact-reasons">
@@ -164,12 +200,14 @@ function Contact() {
                   />
                 </div>
 
-                <button type="submit" className="filter-submit-btn">
+                {error && <p className="contact-form-error">{error}</p>}
+
+                <button type="submit" className="filter-submit-btn" disabled={sending}>
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <line x1="22" y1="2" x2="11" y2="13" />
                     <polygon points="22 2 15 22 11 13 2 9 22 2" />
                   </svg>
-                  TRIMITE MESAJUL ✦
+                  {sending ? "SE TRIMITE..." : "TRIMITE MESAJUL ✦"}
                 </button>
               </form>
             </div>
@@ -178,7 +216,6 @@ function Contact() {
 
       </div>
 
-      {/* Footer */}
       <div className="footer-text-section">
         <div className="footer-big-text">CONTACT</div>
       </div>

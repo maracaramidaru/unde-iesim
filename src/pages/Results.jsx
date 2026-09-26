@@ -1,7 +1,8 @@
-// src/pages/Results.jsx
-import { useLocation, useNavigate } from "react-router-dom";
+
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import places from "../data/places";
 import PlaceCard from "../components/PlaceCard";
+import AccountNavLink from "../components/Accountnavlink";
 
 const zoneLabels = {
   centru: "Centru Vechi", victoriei: "Piața Victoriei",
@@ -13,45 +14,37 @@ const zoneLabels = {
 function Results() {
   const { state: filters } = useLocation();
   const navigate = useNavigate();
-
-  // Guard: if navigated directly without filters
   const f = filters || {};
 
   const filtered = places.filter(p => {
-    // Zone — single string
     if (f.zone && p.zone !== f.zone) return false;
-
-    // Category — array filter vs array/string on place
     if (f.category && f.category.length > 0) {
       const placeCategories = Array.isArray(p.category) ? p.category : [p.category];
-      // Place must match AT LEAST ONE of the selected categories
+  
       const hasMatch = f.category.some(c => placeCategories.includes(c));
       if (!hasMatch) return false;
     }
 
-    // Vibe — array filter vs array/string on place
     if (f.vibe && f.vibe.length > 0) {
       const placeVibes = Array.isArray(p.vibe) ? p.vibe : [p.vibe];
-      // Place must match AT LEAST ONE selected vibe
+      
       const hasMatch = f.vibe.some(v => placeVibes.includes(v));
       if (!hasMatch) return false;
     }
 
-    // Price — single string
     if (f.price && p.price !== f.price) return false;
 
-    // Music — array filter vs string on place
     if (f.music && f.music.length > 0) {
       const placeMusic = Array.isArray(p.music) ? p.music : [p.music];
       const hasMatch = f.music.some(m => placeMusic.includes(m));
       if (!hasMatch) return false;
     }
 
-    // Closing hour — place must close AT OR AFTER the selected hour
+    
     if (f.closingHour && f.closingHour !== "") {
       const needed = parseInt(f.closingHour, 10);
       const closes = parseInt(p.closingHour, 10);
-      // Treat 0 as midnight = 24 for comparison, 5 as 5am is "latest"
+      
       const normalise = h => h === 0 ? 24 : h;
       if (normalise(closes) < normalise(needed)) return false;
     }
@@ -59,7 +52,6 @@ function Results() {
     return true;
   });
 
-  // Build readable filter tags for display
   const filterTags = [];
   if (f.zone) filterTags.push({ icon: "📍", label: zoneLabels[f.zone] || f.zone });
   (f.category || []).forEach(v => filterTags.push({ icon: "🏠", label: v }));
@@ -80,13 +72,17 @@ function Results() {
         <div className="nav-logo" style={{ cursor: "pointer" }} onClick={() => navigate("/")}>
           #UNDE<span>IEȘIM</span>
         </div>
-        <button
-          onClick={() => navigate("/")}
-          className="filter-submit-btn"
-          style={{ width: "auto", marginTop: 0, padding: "10px 24px", fontSize: "10px" }}
-        >
-          ← FILTRE NOI
-        </button>
+        <div className="nav-links">
+          <Link to="/contact" className="nav-link">Contact</Link>
+          <AccountNavLink />
+          <button
+            onClick={() => navigate("/")}
+            className="filter-submit-btn"
+            style={{ width: "auto", marginTop: 0, padding: "10px 24px", fontSize: "10px" }}
+          >
+            ← FILTRE NOI
+          </button>
+        </div>
       </nav>
 
       <div className="results-header">

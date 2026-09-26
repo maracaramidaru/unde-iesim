@@ -1,5 +1,6 @@
-// src/components/PlaceCard.jsx
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/Authcontext";
 
 const priceMap   = { low: "€", medium: "€€", high: "€€€" };
 const priceLabel = { low: "Accesibil", medium: "Mediu", high: "Premium" };
@@ -9,15 +10,10 @@ const vibeMap = {
   date: "Date Night", chill: "Cozy & Chill", trendy: "Trendy",
   party: "Party", casual: "Casual", remote: "Remote Friendly", underground: "Underground",
 };
-const vibeEmoji = {
-  specialty: "⚗️", instagram: "📸", date: "🕯️", chill: "🛋️",
-  trendy: "🔥", party: "🎉", casual: "😊", remote: "💻", underground: "🖤",
-};
 const catColor = {
   cafea: "#C8813A", restaurant: "#2D7D4E", bar: "#4A6FA5", club: "#7B3FA0",
 };
 
-// Format hour to HH:00 string
 function fmtHour(h) {
   if (h == null) return null;
   const n = Number(h);
@@ -26,13 +22,10 @@ function fmtHour(h) {
   return `${String(n).padStart(2, "0")}:00`;
 }
 
-// Build schedule string from openingHour + closingHour
-// openingHour defaults per category if not set in data
 function buildSchedule(place) {
   const categories = Array.isArray(place.category) ? place.category : [place.category];
   const cat = categories[0];
 
-  // Default opening hours per category
   const defaultOpen = {
     cafea:      8,
     restaurant: 11,
@@ -50,7 +43,6 @@ function buildSchedule(place) {
   return `${openStr} – ${closeStr}`;
 }
 
-// Is the place currently open?
 function isOpenNow(place) {
   const categories = Array.isArray(place.category) ? place.category : [place.category];
   const cat = categories[0];
@@ -62,9 +54,7 @@ function isOpenNow(place) {
   const now = new Date();
   const h   = now.getHours();
 
-  // Handle overnight closing (e.g. closes at 2, 3, 5 AM)
   if (closes <= 6) {
-    // Open from `opens` until midnight, then midnight until `closes`
     return h >= opens || h < closes;
   }
   return h >= opens && h < closes;
@@ -83,6 +73,29 @@ function StarRating({ rating }) {
 
 function PlaceCard({ place, index = 0 }) {
   const [copied, setCopied] = useState(false);
+  const navigate = useNavigate();
+  const { currentUser, isLiked, isVisited, toggleLiked, toggleVisited } = useAuth();
+
+  const liked = isLiked(place.id);
+  const visited = isVisited(place.id);
+
+  const handleToggleLiked = (e) => {
+    e.stopPropagation();
+    if (!currentUser) {
+      navigate("/autentificare", { state: { from: "/" } });
+      return;
+    }
+    toggleLiked(place.id);
+  };
+
+  const handleToggleVisited = (e) => {
+    e.stopPropagation();
+    if (!currentUser) {
+      navigate("/autentificare", { state: { from: "/" } });
+      return;
+    }
+    toggleVisited(place.id);
+  };
 
   const categories  = Array.isArray(place.category) ? place.category : [place.category];
   const vibes       = Array.isArray(place.vibe)     ? place.vibe     : [place.vibe];
@@ -117,7 +130,23 @@ function PlaceCard({ place, index = 0 }) {
       <div className="pc-stripe" />
       <div className="pc-watermark">{idxStr}</div>
 
-      {/* Top */}
+      <div className="pc-user-actions">
+        <button
+          className={`pc-icon-btn pc-like-btn ${liked ? "active" : ""}`}
+          onClick={handleToggleLiked}
+          title={liked ? "Elimină din apreciate" : "Adaugă la apreciate"}
+        >
+          {liked ? "♥" : "♡"}
+        </button>
+        <button
+          className={`pc-icon-btn pc-visited-btn ${visited ? "active" : ""}`}
+          onClick={handleToggleVisited}
+          title={visited ? "Marcat ca vizitat" : "Marchează ca vizitat"}
+        >
+          ✓
+        </button>
+      </div>
+
       <div className="pc-top">
         <div className="pc-meta-row">
           <div className="pc-cats">
@@ -135,20 +164,18 @@ function PlaceCard({ place, index = 0 }) {
 
         <div className="pc-sub-row">
           {place.rating != null && <StarRating rating={place.rating} />}
-          <span className="pc-zone">📍 {place.zone}</span>
+          <span className="pc-zone">{place.zone}</span>
         </div>
       </div>
 
       <div className="pc-rule" />
 
-      {/* Mid */}
       <div className="pc-mid">
         <div className="pc-address">{place.address}</div>
 
         <div className="pc-vibes">
           {vibes.map(v => (
             <span key={v} className="pc-vibe-pill">
-              <span className="pc-vibe-emoji">{vibeEmoji[v] || "✦"}</span>
               {vibeMap[v] || v}
             </span>
           ))}
@@ -160,10 +187,8 @@ function PlaceCard({ place, index = 0 }) {
           </div>
         )}
 
-        {/* Schedule row — program complet + deschis acum */}
         {schedule && (
           <div className="pc-schedule-row">
-            <span className="pc-schedule-icon">🕐</span>
             <span className="pc-schedule-time">{schedule}</span>
             <span className={`pc-open-badge ${openNow ? "open" : "closed"}`}>
               {openNow ? "● Deschis acum" : "● Închis acum"}
@@ -174,7 +199,6 @@ function PlaceCard({ place, index = 0 }) {
         {place.music && (
           <div className="pc-info-row">
             <span className="pc-info-item">
-              <span className="pc-info-icon">🎵</span>
               {Array.isArray(place.music) ? place.music.join(", ") : place.music}
             </span>
           </div>
@@ -185,14 +209,13 @@ function PlaceCard({ place, index = 0 }) {
 
       {place.phone && (
         <div className="pc-phone-row">
-          <span className="pc-phone-num">📞 {place.phone}</span>
+          <span className="pc-phone-num">{place.phone}</span>
           <button className="pc-copy-btn" onClick={handleCopyPhone}>
             {copied ? "✓" : "Copiază"}
           </button>
         </div>
       )}
 
-      {/* Actions */}
       <div className="pc-actions">
         <a href={mapsUrl} target="_blank" rel="noreferrer" className="pc-btn pc-btn-photos">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
